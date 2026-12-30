@@ -5,6 +5,10 @@
 The default is calibrated 5%. See the [10%, 15% and 20% comparison](experiments/attnres/continuation/README.md)
 for both baselines, trained checkpoints and launch commands.
 
+See the [G740 challenge results](experiments/attnres/challenge/README.md) for
+the 15% model's reasoning, functional coding and long-context comparison
+with native Gemma and the calibrated 5% baseline.
+
 The [progressive experiment](experiments/attnres/progression/README.md)
 includes frozen Gemma training, an SM120 CUDA residual backend, a cached
 text chat launcher and the measured baseline comparisons.

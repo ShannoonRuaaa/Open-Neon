@@ -14,4 +14,5 @@ fi
 if [[ ${1:-} == build ]]; then exit 0; fi
 if [[ ${1:-} == controls ]]; then exec "$work/py/bin/python" -u "$src/controls.py"; fi
 if [[ ${1:-} == continuation ]]; then exec "$work/py/bin/python" -u "$src/continuation.py"; fi
+if [[ ${1:-} == challenge ]]; then shift; exec "$work/py/bin/python" -u "$src/challenge.py" "$@"; fi
 exec "$work/py/bin/python" -u "$src/blackwell.py" "$@"
