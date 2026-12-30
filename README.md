@@ -1,5 +1,31 @@
 ## Open-Neon
 
+### Run pretrained Gemma 4 26B-A4B-IT locally
+
+This fork includes a text chat example using Unsloth's UD-IQ4_XS GGUF
+and llama.cpp b13810. It runs the Gemma graph separately from the
+experimental OpenNeon PyTorch model. It does not import weights into
+OpenNeon or use its attention residuals.
+
+On Linux x86-64 with CUDA 13.5 libraries, Python 3.12+ and wget, run
+these commands from the repository root. Allow 16 GB of free disk
+space and about 14 GiB of available VRAM.
+
+```bash
+bash examples/setup-gemma4.sh
+bash examples/gemma4-local.sh
+```
+
+Open http://127.0.0.1:8094 on the host or run the client in another terminal.
+
+```bash
+python3 examples/ask_gemma4.py "Explain why the sky is blue."
+```
+
+The launcher uses one 4096-token context. After five idle minutes the
+server releases model memory and reloads on the next request. Stop the
+foreground server with Ctrl+C. Keep the unauthenticated API on loopback.
+
 
 
 <p align="center">
