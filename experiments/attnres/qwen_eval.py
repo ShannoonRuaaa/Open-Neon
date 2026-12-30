@@ -21,13 +21,13 @@ def gpu():
                                         "--format=csv,noheader,nounits"],text=True))
 
 
-def main(out=OUT,expected=PROMPTS):
+def main(out=OUT,expected=PROMPTS,window=4096):
     raw=(out/"tasks.json").read_bytes()
     if hashlib.sha256(raw).hexdigest()!=expected:
         raise ValueError("prompt file changed")
     rows=json.loads(raw)
     unlimited=all(row["limit"] is None for row in rows)
-    context=4096 if unlimited else 4608
+    context=window if unlimited else 4608
     files=[MODELS/f"Qwen4-35B-A3B-UD-IQ4_XS-{i:05d}-of-00002.gguf" for i in (1,2)]
     for path,(size,sha) in zip(files,FILES):
         if path.stat().st_size!=size:
@@ -39,7 +39,7 @@ def main(out=OUT,expected=PROMPTS):
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
     base=f"http://127.0.0.1:{port}"
-    def call(route,body=None,timeout=180):
+    def call(route,body=None,timeout=1800):
         request=urllib.request.Request(base+route,data=json.dumps(body).encode() if body else None,
                                        headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(request,timeout=timeout) as r:
@@ -62,6 +62,8 @@ def main(out=OUT,expected=PROMPTS):
     done=list(map(json.loads,partial.read_text().splitlines())) if partial.exists() else []
     for i,r in enumerate(done):
         assert r["sha256"]==rows[i]["sha256"] and r["limit"]==rows[i]["limit"] and r["revision"]==REV
+        if unlimited:
+            assert r["context"]==context
     with (out/f"server-{os.getpid()}.log").open("x") as log:
         p=subprocess.Popen(args,stdout=log,stderr=subprocess.STDOUT,env=env)
         print("server",p.pid,"free",free,"resume",len(done))
