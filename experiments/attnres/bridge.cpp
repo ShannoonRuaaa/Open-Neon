@@ -9,6 +9,10 @@ static llama_model * model;
 static llama_context * ctx;
 static hook_t hook;
 static bool extended;
+#ifdef NEON_COLLECT
+static int nseq;
+extern "C" void teacher_sequences(int n) { nseq=n; }
+#endif
 extern "C" void enable_long_context() { extended = true; }
 #ifdef NEON_SM120
 extern "C" bool gpu_visit(const char *, float *, int, bool);
@@ -62,6 +66,12 @@ extern "C" bool configure(hook_t fn) {
     hook = fn;
     auto p = llama_context_default_params();
     p.n_ctx = 512;
+#ifdef NEON_COLLECT
+    if (nseq) {
+        p.n_seq_max=nseq;
+        p.kv_unified=true;
+    }
+#endif
     if (extended) {
         p.n_ctx = 4096;
         p.type_k = p.type_v = GGML_TYPE_Q8_0;
@@ -113,6 +123,30 @@ static float * run_ids(llama_token * ids, int n, bool reset) {
 
 extern "C" float * forward_ids(llama_token * ids, int n) { return run_ids(ids, n, true); }
 extern "C" float * next_id(llama_token token) { return run_ids(&token, 1, false); }
+#ifdef NEON_COLLECT
+// Separate sequence IDs and positions prevent attention across examples.
+extern "C" int teacher_batch(llama_token * ids, int * lengths, int count) {
+    if (!ctx || count<=0 || count>nseq) return -1;
+    llama_memory_clear(llama_get_memory(ctx), false);
+    auto batch=llama_batch_init(128,0,1);
+    int k=0;
+    for(int i=0;i<count;i++){
+        if(lengths[i]<1 || k+lengths[i]>128) { llama_batch_free(batch); return -2; }
+        for(int j=0;j<lengths[i];j++,k++){
+            batch.token[k]=ids[k];
+            batch.pos[k]=j;
+            batch.n_seq_id[k]=1;
+            batch.seq_id[k][0]=i;
+            batch.logits[k]=j==lengths[i]-1;
+        }
+    }
+    batch.n_tokens=k;
+    int rc=llama_decode(ctx,batch);
+    llama_synchronize(ctx);
+    llama_batch_free(batch);
+    return rc;
+}
+#endif
 extern "C" float * prefill(llama_token * ids, int n) {
     if (n < 1 || n > (extended ? 4096 : 512)) return nullptr;
     float * logits = nullptr;

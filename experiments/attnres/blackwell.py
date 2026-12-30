@@ -18,6 +18,16 @@ lib.enable_long_context.restype = None
 capacity = 512
 
 
+def load_adaptive():
+    state = torch.load(root.parent/"adaptive15/adaptive.pt",map_location="cpu",weights_only=True)
+    gates = state["strengths"].float().contiguous()
+    if (state["trained"] != 20000 or gates.shape != (60,) or not gates.isfinite().all()
+            or gates.min() < 0 or gates.max() > 1 or abs(float(gates.mean())-.15) > 1e-6):
+        raise ValueError("invalid Adaptive 15% checkpoint")
+    c.adapter.load_state_dict(state["reads"])
+    c.adapter.site_strengths = gates
+
+
 def configure(mode, strength, check_only=False):
     if mode == "gpu":
         q = torch.stack([r.query * r.key_norm.weight for r in c.adapter.reads]).detach().contiguous()
@@ -28,6 +38,11 @@ def configure(mode, strength, check_only=False):
         if not lib.gpu_setup(q.numpy().ctypes.data_as(c.fp), C.c_float(strength),
                              bias.numpy().ctypes.data_as(c.fp), gain.numpy().ctypes.data_as(c.fp)):
             raise RuntimeError("SM120 setup failed")
+        if c.adapter.site_strengths is not None:
+            gates = c.adapter.site_strengths
+            lib.gpu_adaptive.restype = C.c_bool
+            if not lib.gpu_adaptive(gates.numpy().ctypes.data_as(c.fp), gates.numel()):
+                raise RuntimeError("invalid CUDA strengths")
         if check_only:
             return
         result = lib.configure_gpu()
@@ -138,7 +153,9 @@ def bench(s):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--checkpoint", type=Path, default=root.parent/"progress02/stage2.pt")
+    weights = parser.add_mutually_exclusive_group()
+    weights.add_argument("--checkpoint", type=Path, default=root.parent/"progress02/stage2.pt")
+    weights.add_argument("--adaptive", action="store_true")
     parser.add_argument("--strength", type=float, default=.15)
     parser.add_argument("--prompt")
     parser.add_argument("--bench", action="store_true")
@@ -160,7 +177,12 @@ if __name__ == "__main__":
     if not 0 <= args.strength <= 1 or not 1 <= args.limit <= capacity or not 0 <= args.query_scale <= 1:
         parser.error("invalid strength or limit")
     c.adapter.mode = "full"
-    c.adapter.load_state_dict(torch.load(args.checkpoint,weights_only=True))
+    if args.adaptive:
+        if args.strength != .15 or args.prior != root/"prior.pt" or args.query_scale != .1:
+            parser.error("Adaptive 15% requires the original prior and calibrated query scale")
+        load_adaptive()
+    else:
+        c.adapter.load_state_dict(torch.load(args.checkpoint,weights_only=True))
     if args.prior:
         c.adapter.prior = torch.load(args.prior, weights_only=True)
         if c.adapter.prior.shape != (61,61) or c.adapter.prior.dtype != torch.float32:

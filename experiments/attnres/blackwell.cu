@@ -9,7 +9,7 @@
 namespace {
 constexpr int D = 2816, T = 256, N = 61, B = 128;
 float *bank, *queries, *scores, *invr;
-float strength;
+float strength[N];
 __constant__ float bias[N*N], gain[N];
 int site, rows;
 bool pending, valid;
@@ -88,10 +88,19 @@ extern "C" bool gpu_setup(float *q, float blend, float *prior, float *scale) {
             !ok(cudaMalloc(&scores, B*N*sizeof(float))) ||
             !ok(cudaMalloc(&invr, B*N*sizeof(float)))) return false;
     }
-    strength = blend;
+    for (int i=1; i<N; ++i) strength[i] = blend;
     return ok(cudaMemcpyToSymbol(bias, prior, N*N*sizeof(float))) &&
            ok(cudaMemcpyToSymbol(gain, scale, N*sizeof(float))) &&
            ok(cudaMemcpy(queries, q, N*D*sizeof(float), cudaMemcpyHostToDevice));
+}
+
+extern "C" bool gpu_adaptive(const float *values, int count) {
+    if (count != N-1 || !values) return false;
+    for (int i=0; i<count; ++i) {
+        if (!std::isfinite(values[i]) || values[i]<0 || values[i]>1) return false;
+    }
+    for (int i=1; i<N; ++i) strength[i] = values[i-1];
+    return true;
 }
 
 extern "C" void gpu_reset() { valid = true; site = -1; pending = false; }
@@ -114,7 +123,7 @@ extern "C" bool check_reads(float *history, float *native, int n) {
         pass = ok(cudaMemcpy(tmp, dst, bytes, cudaMemcpyHostToDevice));
         if (!pass) break;
         score<<<dim3(n,i+1),T>>>(scores, bank, invr, queries+i*D);
-        mix<<<n,T>>>(tmp, bank, scores, i+1, strength);
+        mix<<<n,T>>>(tmp, bank, scores, i+1, strength[i]);
         pass = ok(cudaMemcpy(dst, tmp, bytes, cudaMemcpyDeviceToHost));
     }
     cudaFree(tmp);
@@ -139,7 +148,7 @@ extern "C" bool gpu_visit(const char *name, float *data, int n, bool device) {
             pending = false;
             ++site;
             score<<<dim3(rows,site+1),T>>>(scores, bank, invr, queries+site*D);
-            mix<<<rows,T>>>(data, bank, scores, site+1, strength);
+            mix<<<rows,T>>>(data, bank, scores, site+1, strength[site]);
             return valid = ok(cudaDeviceSynchronize());
         }
         pending = true;

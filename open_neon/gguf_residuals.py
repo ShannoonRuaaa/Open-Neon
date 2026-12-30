@@ -16,6 +16,7 @@ class GemmaResiduals(nn.Module):
         self.mode = mode
         self.match_rms = False
         self.prior = None
+        self.site_strengths = None
         self.block_size = 2 * cfg.depth // cfg.attn_res_num_blocks
         self.reads = nn.ModuleList(
             AttentionResidual(cfg.dim, cfg.rms_norm_eps)
@@ -67,5 +68,6 @@ class GemmaResiduals(nn.Module):
             # Optional scale control, separate from the stock Open-Neon read.
             result = result * (value.norm(dim=-1, keepdim=True) /
                                result.norm(dim=-1, keepdim=True).clamp_min(1e-12))
-        value.lerp_(result, self.strength)
+        blend = self.strength if self.site_strengths is None else float(self.site_strengths[self.step-1])
+        value.lerp_(result, blend)
         return True

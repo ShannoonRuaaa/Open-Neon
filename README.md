@@ -3,6 +3,10 @@
 ### Blackwell full-history attention residuals
 
 The default for Open-Neon text chat is the calibrated, trained 15% checkpoint.
+The [Adaptive 15% experiment](experiments/attnres/adaptive/README.md)
+learns a separate strength for each residual read on 20,000 prompts.
+Use `bash experiments/attnres/chat.sh --adaptive` on the prepared G740.
+
 See the [25%, 30% and 40% evaluation](experiments/attnres/higher/README.md)
 for the six-way comparison and launch commands. The
 [10%, 15% and 20% comparison](experiments/attnres/continuation/README.md)

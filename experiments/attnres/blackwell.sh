@@ -12,6 +12,7 @@ if [[ ! -f "$work/sm120.so" || "$src/bridge.cpp" -nt "$work/sm120.so" || "$src/b
     mv "$work/sm120-$$.so" "$work/sm120.so"
 fi
 if [[ ${1:-} == build ]]; then exit 0; fi
+if [[ ${1:-} == adaptive-bench ]]; then shift; exec "$work/py/bin/python" -u "$src/adaptive_bench.py" "$@"; fi
 if [[ ${1:-} == controls ]]; then exec "$work/py/bin/python" -u "$src/controls.py"; fi
 if [[ ${1:-} == continuation ]]; then exec "$work/py/bin/python" -u "$src/continuation.py"; fi
 if [[ ${1:-} == higher ]]; then shift; exec "$work/py/bin/python" -u "$src/higher_bench.py" "$@"; fi

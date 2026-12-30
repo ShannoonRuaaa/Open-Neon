@@ -1,0 +1,44 @@
+{
+  "train": {
+    "count": 20000,
+    "sources": {
+      "dolly": 8000,
+      "math": 4000,
+      "python": 4000,
+      "records": 4000
+    },
+    "tokens": 465631,
+    "prior_overlap": 1247
+  },
+  "validation": {
+    "count": 128,
+    "sources": {
+      "math": 32,
+      "dolly": 32,
+      "records": 32,
+      "python": 32
+    },
+    "tokens": 3129,
+    "prior_overlap": 4
+  },
+  "clean_count": 124,
+  "validation_error": {
+    "fixed15": 0.00011792495206464082,
+    "gates_only": 8.599967986810952e-05,
+    "queries_only": 8.218054972530808e-06,
+    "adaptive": 4.252136477589374e-06
+  },
+  "clean_error": {
+    "fixed15": 0.00011926813022000715,
+    "gates_only": 8.737470488995314e-05,
+    "queries_only": 7.979259862622712e-06,
+    "adaptive": 4.15103431805619e-06
+  },
+  "trainable": 169020,
+  "mean": 0.15000002086162567,
+  "attention_mean": 0.1510007530450821,
+  "ffn_mean": 0.14899925887584686,
+  "minimum": 0.06342996656894684,
+  "maximum": 0.19546301662921906,
+  "checkpoint_sha256": "86de61256e9a34052fef5df1e7231ff11797f7de79c7c8c7fbd1db482b17618a"
+}
