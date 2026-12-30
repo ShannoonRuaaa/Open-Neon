@@ -81,7 +81,8 @@ def generate(prompt, mode, s, limit=64, formatted=False):
     prefill = time.perf_counter()-start
     out, pieces = [], bytearray()
     start = time.perf_counter()
-    for i in range(min(limit, capacity-count)):
+    available = capacity-count
+    for i in range(available if limit is None else min(limit,available)):
         if i:
             scores = run([out[-1]], mode, s, True)
         token = int(scores[-1].argmax())
