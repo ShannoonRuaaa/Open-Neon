@@ -68,7 +68,17 @@ def replay(model, x, y, strength, optimizer=None):
         optimizer.zero_grad(set_to_none=True)
     for i in range(1, 61):
         native = (stream + x[i]) * scales[i-1].mean()
-        read = model.reads[i](list(x[:i+1].unsqueeze(1)))[0]
+        layer = model.reads[i]
+        values = x[:i+1]
+        if model.prior is None:
+            read = layer(list(values.unsqueeze(1)))[0]
+        else:
+            # The 5% preset scales queries on load. Save raw queries for that same loader.
+            coeff = model.prior[i,:i+1]
+            keys = layer.key_norm(values)
+            logits = torch.einsum("d,ntd->nt", layer.query * .1, keys)
+            weights = (logits + coeff.log()[:,None]).softmax(0) * coeff.sum()
+            read = torch.einsum("nt,ntd->td", weights, values)
         mixed = native.lerp(read, strength)
         loss = ((mixed-y[i-1]).square().sum(-1) /
                 y[i-1].square().sum(-1).clamp_min(1e-12)).mean()
@@ -98,10 +108,25 @@ def calibrate():
     torch.save(prior, OUT/"prior.pt")
 
 
-def fit():
+def fit(calibrated=False):
     import copy
     model = c.GemmaResiduals("full").requires_grad_(False)
-    model.load_state_dict(torch.load(ROOT/"fit01/queries.pt", weights_only=True))
+    output = OUT
+    schedule = [(.003,.00012), (.01,.00008), (.05,.00005)]
+    if calibrated:
+        output = ROOT / "progress02"
+        for name, digest in {
+            "stage3.pt": "936373887f82ec41d39f320c1468fb966b4a4b412a4c54d091f922116c908bb6",
+            "prior.pt": "7ec401e83a928790626ad14b7382db5f6b71f2df5657145aebfb5a42bd25f0da",
+        }.items():
+            if hashlib.sha256((OUT/name).read_bytes()).hexdigest() != digest:
+                raise RuntimeError(f"baseline mismatch: {name}")
+        output.mkdir()
+        model.load_state_dict(torch.load(OUT/"stage3.pt", weights_only=True))
+        model.prior = torch.load(OUT/"prior.pt", weights_only=True)
+        schedule = [(.10,.0003),(.15,.0002),(.20,.0001)]
+    else:
+        model.load_state_dict(torch.load(ROOT/"fit01/queries.pt", weights_only=True))
     params = [r.query.requires_grad_(True) for r in list(model.reads)[1:]]
     def batch(offset):
         return torch.load(OUT / f"trace{offset:04d}.pt", weights_only=True)
@@ -111,7 +136,7 @@ def fit():
     @torch.no_grad()
     def validate(s):
         return sum(replay(model, a, b, s) for a,b in valid)/len(valid)
-    for stage, (s, lr) in enumerate([(.003,.00012), (.01,.00008), (.05,.00005)],1):
+    for stage, (s, lr) in enumerate(schedule,1):
         optim = torch.optim.Adam(params, lr=lr)
         start = best = validate(s)
         state = copy.deepcopy(model.state_dict())
@@ -127,7 +152,7 @@ def fit():
                 print(json.dumps(dict(stage=stage, strength=s, step=step,
                                       start=start, validation=score, best=best)))
         model.load_state_dict(state)
-        torch.save(state, OUT / f"stage{stage}.pt")
+        torch.save(state, output / f"stage{stage}.pt")
 
 
 def test():
@@ -144,8 +169,8 @@ if __name__ == "__main__":
     if "calibrate" in sys.argv:
         calibrate()
         sys.exit(0)
-    if "fit" in sys.argv:
-        fit()
+    if "fit" in sys.argv or "continue-fit" in sys.argv:
+        fit("continue-fit" in sys.argv)
         sys.exit(0)
     c.vocab = c.lib.load_model(b".local/models/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
                                b".local/runtime/llama-b13810")

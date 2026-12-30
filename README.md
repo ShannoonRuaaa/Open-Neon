@@ -2,6 +2,9 @@
 
 ### Blackwell full-history attention residuals
 
+The default is calibrated 5%. See the [10%, 15% and 20% comparison](experiments/attnres/continuation/README.md)
+for both baselines, trained checkpoints and launch commands.
+
 The [progressive experiment](experiments/attnres/progression/README.md)
 includes frozen Gemma training, an SM120 CUDA residual backend, a cached
 text chat launcher and the measured baseline comparisons.

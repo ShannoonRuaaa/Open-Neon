@@ -139,16 +139,21 @@ def bench(s):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path, default=root/"stage3.pt")
-    parser.add_argument("--strength", type=float, default=.003)
+    parser.add_argument("--strength", type=float, default=.05)
     parser.add_argument("--prompt")
     parser.add_argument("--bench", action="store_true")
     parser.add_argument("--check-reads", action="store_true")
-    parser.add_argument("--prior", type=Path)
-    parser.add_argument("--query-scale", type=float, default=1.)
+    calibration = parser.add_mutually_exclusive_group()
+    calibration.add_argument("--prior", type=Path, default=root/"prior.pt")
+    calibration.add_argument("--plain", dest="prior", action="store_const", const=None,
+                             help="Disable the calibrated layer scales")
+    parser.add_argument("--query-scale", type=float)
     parser.add_argument("--limit", type=int, default=128)
     parser.add_argument("--long-context", action="store_true")
     parser.add_argument("--serve", action="store_true")
     args = parser.parse_args()
+    if args.query_scale is None:
+        args.query_scale = .1 if args.prior else 1.
     if args.long_context:
         capacity = 4096
         lib.enable_long_context()
