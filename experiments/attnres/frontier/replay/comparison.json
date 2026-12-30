@@ -1,0 +1,24 @@
+{
+  "scaled": {
+    "original": "9d1fd58519e47dc1978c538853aa1954317e4a49755df696253c3bf6028ad6a3",
+    "replay": "9d1fd58519e47dc1978c538853aa1954317e4a49755df696253c3bf6028ad6a3",
+    "exact": 60,
+    "equal_scores": 60,
+    "correct": {
+      "reason": 21,
+      "code": 17,
+      "long": 17
+    }
+  },
+  "qwen": {
+    "original": "2eb4d76fabcece37289fef230456c508e71bcd389ec2c18ccc487a8b4bd9cdfb",
+    "replay": "2eb4d76fabcece37289fef230456c508e71bcd389ec2c18ccc487a8b4bd9cdfb",
+    "exact": 60,
+    "equal_scores": 60,
+    "correct": {
+      "reason": 20,
+      "code": 13,
+      "long": 16
+    }
+  }
+}

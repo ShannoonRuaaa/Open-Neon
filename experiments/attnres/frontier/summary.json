@@ -1,0 +1,127 @@
+{
+  "scaled": {
+    "peak_sampled_mib": 13745,
+    "reason": {
+      "correct": 21,
+      "total": 24,
+      "exhausted": 1,
+      "median_steps_s": 72.91,
+      "median_prefill_s": 0.068
+    },
+    "code": {
+      "correct": 17,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 73.46,
+      "median_prefill_s": 0.07
+    },
+    "long": {
+      "correct": 17,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 67.77,
+      "median_prefill_s": 6.801
+    }
+  },
+  "qwen": {
+    "peak_sampled_mib": 13381,
+    "reason": {
+      "correct": 20,
+      "total": 24,
+      "exhausted": 0,
+      "median_steps_s": 64.36,
+      "median_prefill_s": 0.332
+    },
+    "code": {
+      "correct": 13,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 65.11,
+      "median_prefill_s": 0.327
+    },
+    "long": {
+      "correct": 16,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 63.45,
+      "median_prefill_s": 17.399
+    }
+  },
+  "supervised": {
+    "peak_sampled_mib": 13745,
+    "reason": {
+      "correct": 21,
+      "total": 24,
+      "exhausted": 2,
+      "median_steps_s": 72.58,
+      "median_prefill_s": 0.075
+    },
+    "code": {
+      "correct": 17,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 73.37,
+      "median_prefill_s": 0.072
+    },
+    "long": {
+      "correct": 17,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 67.72,
+      "median_prefill_s": 6.802
+    }
+  },
+  "native": {
+    "peak_sampled_mib": 13661,
+    "reason": {
+      "correct": 22,
+      "total": 24,
+      "exhausted": 0,
+      "median_steps_s": 88.74,
+      "median_prefill_s": 0.06
+    },
+    "code": {
+      "correct": 17,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 89.37,
+      "median_prefill_s": 0.062
+    },
+    "long": {
+      "correct": 18,
+      "total": 18,
+      "exhausted": 0,
+      "median_steps_s": 81.06,
+      "median_prefill_s": 5.777
+    }
+  },
+  "paired": {
+    "reason": {
+      "wins": 2,
+      "losses": 1,
+      "families": 12,
+      "bootstrap95": [
+        -0.08333333333333333,
+        0.16666666666666666
+      ]
+    },
+    "code": {
+      "wins": 4,
+      "losses": 0,
+      "families": 18,
+      "bootstrap95": [
+        0.05555555555555555,
+        0.4444444444444444
+      ]
+    },
+    "long": {
+      "wins": 2,
+      "losses": 1,
+      "families": 6,
+      "bootstrap95": [
+        -0.16666666666666666,
+        0.3333333333333333
+      ]
+    }
+  }
+}

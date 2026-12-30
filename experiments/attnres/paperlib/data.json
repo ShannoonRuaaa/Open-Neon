@@ -1,0 +1,11 @@
+{
+  "revision": "829bf655c57354b315b04986a4be2a6d4e7388a4",
+  "license": "Apache-2.0",
+  "modules": 166,
+  "examples": 2524,
+  "split": {
+    "train": 2016,
+    "dev": 508
+  },
+  "sha256": "ac69fb627649130fb35d885ccbef3c98833810e40d9ba7e2cff8ad7f1bcf3473"
+}

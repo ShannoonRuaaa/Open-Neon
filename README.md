@@ -2,6 +2,12 @@
 
 ### Blackwell full-history attention residuals
 
+The [16K comparison and full replay](experiments/attnres/frontier/README.md)
+cover the calibrated 7.5% model, supervised 15%, native Gemma and Qwen4.
+Run `bash experiments/attnres/calibrated_chat.sh` on the prepared G740
+to use the measured 7.5% checkpoint. The [PaperLib pilot](experiments/attnres/paperlib/README.md)
+is a separate experiment in Lean proof completion.
+
 The default for Open-Neon text chat is the calibrated, trained 15% checkpoint.
 On the prepared G740, `bash experiments/attnres/chat.sh` uses a compact
 16,384-token context. CLI and API generation use all remaining space unless

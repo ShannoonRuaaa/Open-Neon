@@ -28,6 +28,9 @@ extern "C" void enable_long_context() { extended = true; }
 extern "C" bool gpu_visit(const char *, float *, int, bool);
 extern "C" bool gpu_complete();
 extern "C" void gpu_reset();
+#ifdef NEON_PROOF
+extern "C" bool proof_apply(float *, int);
+#endif
 static bool accelerated;
 #endif
 
@@ -47,6 +50,9 @@ static bool observe(ggml_tensor * t, bool ask, void *) {
     if (accelerated) {
         const char *buffer = ggml_backend_buffer_name(t->buffer);
         bool success = gpu_visit(name, (float *)t->data, ggml_nelements(t)/2816, !strcmp(buffer,"CUDA0"));
+#ifdef NEON_PROOF
+        if (success && gpu_complete()) success = proof_apply((float *)t->data,ggml_nelements(t)/2816);
+#endif
         if (!success) fprintf(stderr, "Residual callback rejected %s on %s\n", name, buffer);
         return success;
     }
