@@ -1,0 +1,142 @@
+{
+  "qwen": {
+    "reason": {
+      "total": 30,
+      "exact": 0,
+      "normalized": 0,
+      "capped": 16
+    },
+    "long": {
+      "total": 15,
+      "exact": 0,
+      "normalized": 9,
+      "capped": 3
+    },
+    "paired": {
+      "total": 12,
+      "exact": 3,
+      "normalized": 5,
+      "capped": 5
+    }
+  },
+  "gemma": {
+    "reason": {
+      "total": 30,
+      "exact": 1,
+      "normalized": 1,
+      "capped": 0
+    },
+    "long": {
+      "total": 15,
+      "exact": 9,
+      "normalized": 9,
+      "capped": 0
+    },
+    "paired": {
+      "total": 12,
+      "exact": 10,
+      "normalized": 10,
+      "capped": 0
+    }
+  },
+  "baseline": {
+    "reason": {
+      "total": 30,
+      "exact": 2,
+      "normalized": 2,
+      "capped": 0
+    },
+    "long": {
+      "total": 15,
+      "exact": 9,
+      "normalized": 9,
+      "capped": 0
+    },
+    "paired": {
+      "total": 12,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    }
+  },
+  "candidate": {
+    "reason": {
+      "total": 30,
+      "exact": 2,
+      "normalized": 2,
+      "capped": 0
+    },
+    "long": {
+      "total": 15,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    },
+    "paired": {
+      "total": 12,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    }
+  },
+  "trained25": {
+    "reason": {
+      "total": 30,
+      "exact": 2,
+      "normalized": 2,
+      "capped": 0
+    },
+    "long": {
+      "total": 15,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    },
+    "paired": {
+      "total": 12,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    }
+  },
+  "adaptive": {
+    "reason": {
+      "total": 30,
+      "exact": 2,
+      "normalized": 2,
+      "capped": 0
+    },
+    "long": {
+      "total": 15,
+      "exact": 10,
+      "normalized": 10,
+      "capped": 0
+    },
+    "paired": {
+      "total": 12,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    }
+  },
+  "supervised": {
+    "reason": {
+      "total": 30,
+      "exact": 1,
+      "normalized": 1,
+      "capped": 0
+    },
+    "long": {
+      "total": 15,
+      "exact": 10,
+      "normalized": 10,
+      "capped": 0
+    },
+    "paired": {
+      "total": 12,
+      "exact": 11,
+      "normalized": 11,
+      "capped": 0
+    }
+  }
+}
