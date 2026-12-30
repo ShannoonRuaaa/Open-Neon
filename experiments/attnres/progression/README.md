@@ -39,7 +39,7 @@ each residual addition. At read i, coefficient c for a contribution is the
 product of the scalars from its insertion through i. With query multiplier t,
 the read is sum(c) times the weighted average of the unscaled history using
 softmax(log(c) + t * query dot RMSNorm(history)). At t=0 this algebraically
-reconstructs the ordinary scaled sum. The chat preset uses t=0.1 with a 5%
+reconstructs the ordinary scaled sum. This early run used t=0.1 with a 5%
 blend. This keeps the learned perturbation small. It is a different adapter
 from plain full-history AttnRes at 5%.
 
@@ -87,7 +87,7 @@ bash experiments/attnres/run.sh progressive fit
 bash experiments/attnres/run.sh progressive test
 bash experiments/attnres/run.sh progressive calibrate
 bash experiments/attnres/blackwell.sh controls
-opts=(--strength .05 --prior .local/experiment/progress01/prior.pt --query-scale .1)
+opts=(--checkpoint .local/experiment/progress01/stage3.pt --strength .05 --prior .local/experiment/progress01/prior.pt --query-scale .1)
 bash experiments/attnres/blackwell.sh "${opts[@]}" --check-reads
 bash experiments/attnres/blackwell.sh "${opts[@]}" --bench
 ```

@@ -2,8 +2,11 @@
 
 ### Blackwell full-history attention residuals
 
-The default is calibrated 5%. See the [10%, 15% and 20% comparison](experiments/attnres/continuation/README.md)
-for both baselines, trained checkpoints and launch commands.
+The default for Open-Neon text chat is the calibrated, trained 15% checkpoint.
+See the [25%, 30% and 40% evaluation](experiments/attnres/higher/README.md)
+for the six-way comparison and launch commands. The
+[10%, 15% and 20% comparison](experiments/attnres/continuation/README.md)
+documents the previous training run.
 
 See the [G740 challenge results](experiments/attnres/challenge/README.md) for
 the 15% model's reasoning, functional coding and long-context comparison

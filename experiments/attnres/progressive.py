@@ -108,23 +108,29 @@ def calibrate():
     torch.save(prior, OUT/"prior.pt")
 
 
-def fit(calibrated=False):
+def fit(calibrated=False, higher=False):
     import copy
     model = c.GemmaResiduals("full").requires_grad_(False)
     output = OUT
     schedule = [(.003,.00012), (.01,.00008), (.05,.00005)]
-    if calibrated:
-        output = ROOT / "progress02"
+    if calibrated or higher:
+        output = ROOT / ("progress03" if higher else "progress02")
         for name, digest in {
             "stage3.pt": "936373887f82ec41d39f320c1468fb966b4a4b412a4c54d091f922116c908bb6",
             "prior.pt": "7ec401e83a928790626ad14b7382db5f6b71f2df5657145aebfb5a42bd25f0da",
         }.items():
             if hashlib.sha256((OUT/name).read_bytes()).hexdigest() != digest:
                 raise RuntimeError(f"baseline mismatch: {name}")
-        output.mkdir()
-        model.load_state_dict(torch.load(OUT/"stage3.pt", weights_only=True))
-        model.prior = torch.load(OUT/"prior.pt", weights_only=True)
+        source = OUT/"stage3.pt"
         schedule = [(.10,.0003),(.15,.0002),(.20,.0001)]
+        if higher:
+            source = ROOT/"progress02/stage2.pt"
+            if hashlib.sha256(source.read_bytes()).hexdigest() != "5ce19d9a94f767efdef0bbce47f65f172c9bade1d793c803a39bab6625edf34d":
+                raise RuntimeError("15% baseline mismatch")
+            schedule = [(.25,.00012),(.30,.00008),(.40,.00005)]
+        output.mkdir()
+        model.load_state_dict(torch.load(source, weights_only=True))
+        model.prior = torch.load(OUT/"prior.pt", weights_only=True)
     else:
         model.load_state_dict(torch.load(ROOT/"fit01/queries.pt", weights_only=True))
     params = [r.query.requires_grad_(True) for r in list(model.reads)[1:]]
@@ -169,8 +175,8 @@ if __name__ == "__main__":
     if "calibrate" in sys.argv:
         calibrate()
         sys.exit(0)
-    if "fit" in sys.argv or "continue-fit" in sys.argv:
-        fit("continue-fit" in sys.argv)
+    if any(arg in sys.argv for arg in ("fit", "continue-fit", "higher-fit")):
+        fit("continue-fit" in sys.argv, "higher-fit" in sys.argv)
         sys.exit(0)
     c.vocab = c.lib.load_model(b".local/models/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
                                b".local/runtime/llama-b13810")

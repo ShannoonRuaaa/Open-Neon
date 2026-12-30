@@ -23,7 +23,7 @@ def summarize(records):
                   "median prefill",round(statistics.median(r["prefill"] for r in subset),3))
 
 
-def score(root, count):
+def score(root, count, models=MODELS, runs=None):
     if execute("def identity(x): return x","identity",[[13]]) != [13]:
         raise RuntimeError("sandbox did not pass smoke test")
     tests = collections.defaultdict(list)
@@ -45,12 +45,21 @@ def score(root, count):
             raise ValueError("rectangle input and reference answer disagree")
     records = []
     for i in range(1,count+1):
-        rows = list(map(json.loads,(root/f"challenge{i:02d}.jsonl").read_text().splitlines()))
-        targets = [61,16,12,len({r["key"] for r in records if r["run"]==2 and r["finish_reason"]=="length"})]
-        if len(rows)!=3*targets[i-1]:
+        rows = (runs[i] if runs is not None else
+                list(map(json.loads,(root/f"challenge{i:02d}.jsonl").read_text().splitlines())))
+        # Comparisons to the original challenge retain its fixed retry selection.
+        targets = [61,16,12,3 if runs is not None else len({r["key"] for r in records if r["run"]==2 and r["finish_reason"]=="length"})]
+        if i==5:
+            fixed={r["key"] for r in records if r["run"]==4}
+            extra={r["key"] for r in records if r["run"]<4 and r["task"] in ("code","explain")
+                   and r["finish_reason"]=="length"}-fixed
+            if {r["key"] for r in rows}!=extra:
+                raise ValueError("unexpected extra retries")
+            targets.append(len(extra))
+        if len(rows)!=len(models)*targets[i-1]:
             raise ValueError(f"incomplete run {i}: {len(rows)}")
         signatures=[]
-        for label in MODELS:
+        for label in models:
             matched = [r for r in rows if r["model"]==label]
             signature = [(r["key"],r["task"],r["prompt_tokens"],r["answer"]) for r in matched]
             if len(set(signature))!=targets[i-1] or (signatures and signature!=signatures[0]):

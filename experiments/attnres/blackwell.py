@@ -138,8 +138,8 @@ def bench(s):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--checkpoint", type=Path, default=root/"stage3.pt")
-    parser.add_argument("--strength", type=float, default=.05)
+    parser.add_argument("--checkpoint", type=Path, default=root.parent/"progress02/stage2.pt")
+    parser.add_argument("--strength", type=float, default=.15)
     parser.add_argument("--prompt")
     parser.add_argument("--bench", action="store_true")
     parser.add_argument("--check-reads", action="store_true")

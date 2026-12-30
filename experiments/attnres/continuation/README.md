@@ -1,8 +1,9 @@
 # Progressive training from the calibrated 5% baseline
 
-The G740 chat launcher and Blackwell CLI default to the original 5% calibration
+This run used the original 5% calibration
 (progress01/stage3.pt, progress01/prior.pt and query multiplier 0.1).
-Native Gemma is the second reference. The three new checkpoints are optional.
+Native Gemma is the second reference. The chat launcher now defaults to
+this run's 15% checkpoint.
 
 | Configuration | Prefix /84 | Whole answer /40 | Prefix NLL per token | Median decode steps/s |
 | --- | ---: | ---: | ---: | ---: |
@@ -46,7 +47,7 @@ From the repository root, run the default or select an optional trained stage.
 
 ```bash
 bash experiments/attnres/chat.sh
-bash experiments/attnres/chat.sh --checkpoint .local/experiment/progress02/stage2.pt --strength .15
+bash experiments/attnres/chat.sh --checkpoint .local/experiment/progress01/stage3.pt --strength .05
 ```
 
 Stages 1, 2 and 3 correspond to .10, .15 and .20. Re-evaluate all eight
