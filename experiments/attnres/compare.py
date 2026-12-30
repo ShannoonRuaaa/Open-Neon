@@ -94,9 +94,9 @@ def generate(question, mode, strength, match_rms):
                           text=text.decode(errors="replace"))))
 
 
-def evaluate(cases):
+def evaluate(cases, settings=None):
     reference = []
-    for mode, strength in [("native", None), ("block", 0.)] + [
+    for mode, strength in settings or [("native", None), ("block", 0.)] + [
         (m, s) for m in ("block", "full") for s in (.001, .01, .05, .1, 1.)
     ] + [(m + "_rms", s) for m in ("block", "full") for s in (.01, .1, 1.)]:
         adapter.mode = mode.removesuffix("_rms")
@@ -136,7 +136,10 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=["native", "block", "full"], default="block")
     parser.add_argument("--strength", type=float, default=0.0)
     parser.add_argument("--match-rms", action="store_true")
+    parser.add_argument("--checkpoint")
     args = parser.parse_args()
+    if args.checkpoint:
+        adapter.load_state_dict(torch.load(args.checkpoint, map_location="cpu", weights_only=True))
     vocab = lib.load_model(b".local/models/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
                            b".local/runtime/llama-b13810")
     if vocab != 262144:
