@@ -1,0 +1,65 @@
+{
+  "capacity": 16384,
+  "compact": true,
+  "samples": [
+    [
+      288,
+      "05d3de18d67683b828431be8f365a7f755296f82d3ea1da85cd470b140cdf815"
+    ],
+    [
+      1142,
+      "ffd3726774d2e46068b7ed36fc78c73d113be1c007af7628979162f2c2793ef6"
+    ],
+    [
+      2262,
+      "8b6d767ae30454495740a516f890c05eab77bd08ea1f11cd9a5988d9162b27ce"
+    ],
+    [
+      3816,
+      "8f41fcb5e15defcb4934d8572fa3a4f80354cc746b070041b5ddc796ab9ae0f5"
+    ]
+  ],
+  "cosine": [
+    1.000000238418579,
+    1.0,
+    0.9999547600746155,
+    0.9999549388885498
+  ],
+  "argmax_matches": 4,
+  "retrieval": [
+    {
+      "position": 0.05,
+      "correct": true,
+      "tokens": 3,
+      "prompt_tokens": 15884,
+      "finish_reason": "stop",
+      "prefill": 12.60878,
+      "decode_steps": 3,
+      "seconds": 0.09719952591694891,
+      "tps": 30.86434806856278
+    },
+    {
+      "position": 0.5,
+      "correct": true,
+      "tokens": 3,
+      "prompt_tokens": 15884,
+      "finish_reason": "stop",
+      "prefill": 12.60171,
+      "decode_steps": 3,
+      "seconds": 0.04803480603732169,
+      "tps": 62.454712478053615
+    },
+    {
+      "position": 0.94,
+      "correct": true,
+      "tokens": 3,
+      "prompt_tokens": 15884,
+      "finish_reason": "stop",
+      "prefill": 12.5968,
+      "decode_steps": 3,
+      "seconds": 0.04808377590961754,
+      "tps": 62.39110683901076
+    }
+  ],
+  "free_mib": 302
+}

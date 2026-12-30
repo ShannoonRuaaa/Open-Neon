@@ -64,7 +64,7 @@ def run(ids, mode, s, append=False):
     return torch.from_numpy(np.ctypeslib.as_array(p, shape=(len(ids), c.vocab)))
 
 
-def generate(prompt, mode, s, limit=64, formatted=False):
+def generate(prompt, mode, s, limit=None, formatted=False):
     text = prompt if formatted else c.template(prompt)
     ids = (C.c_int * capacity)()
     count = lib.encode(text.encode(), ids, capacity)
@@ -170,16 +170,23 @@ if __name__ == "__main__":
     calibration.add_argument("--plain", dest="prior", action="store_const", const=None,
                              help="Disable the calibrated layer scales")
     parser.add_argument("--query-scale", type=float)
-    parser.add_argument("--limit", type=int, default=128)
+    parser.add_argument("--limit", type=int, help="optional response cap, default uses remaining context")
+    parser.add_argument("--compact-window", type=int, choices=[4096,8192,16384])
     parser.add_argument("--long-context", action="store_true")
     parser.add_argument("--serve", action="store_true")
     args = parser.parse_args()
     if args.query_scale is None:
         args.query_scale = .1 if args.prior else 1.
-    if args.long_context:
+    if args.compact_window:
+        capacity = args.compact_window
+        lib.configure_window.argtypes = [C.c_int, C.c_bool]
+        lib.configure_window.restype = C.c_bool
+        if not lib.configure_window(capacity,True):
+            parser.error("could not configure sliding window")
+    elif args.long_context:
         capacity = 4096
         lib.enable_long_context()
-    if not 0 <= args.strength <= 1 or not 1 <= args.limit <= capacity or not 0 <= args.query_scale <= 1:
+    if not 0 <= args.strength <= 1 or (args.limit is not None and not 1 <= args.limit <= capacity) or not 0 <= args.query_scale <= 1:
         parser.error("invalid strength or limit")
     c.adapter.mode = "full"
     if args.adaptive or args.supervised:
@@ -208,6 +215,8 @@ if __name__ == "__main__":
             bench(args.strength)
         else:
             configure("gpu",args.strength)
+            if args.compact_window and lib.active_window()!=capacity:
+                raise RuntimeError("unexpected active context size")
             if args.serve:
                 from local_api import serve
                 serve(lambda text, limit: generate(text, "gpu", args.strength, limit, True), capacity)

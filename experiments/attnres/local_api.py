@@ -49,8 +49,9 @@ def serve(generate, capacity):
                 req = json.loads(self.rfile.read(size))
                 if not isinstance(req,dict) or req.get("stream") or req.get("temperature",0) != 0:
                     raise ValueError("use nonstreaming greedy decoding")
-                limit = int(req.get("max_tokens",256))
-                if not 1 <= limit <= capacity:
+                requested = req.get("max_completion_tokens",req.get("max_tokens"))
+                limit = None if requested is None else int(requested)
+                if limit is not None and not 1 <= limit <= capacity:
                     raise ValueError("invalid max_tokens")
                 out = generate(template(req["messages"]),limit)
             except (TypeError, KeyError, ValueError) as e:

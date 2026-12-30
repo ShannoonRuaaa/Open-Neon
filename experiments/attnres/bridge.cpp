@@ -9,6 +9,16 @@ static llama_model * model;
 static llama_context * ctx;
 static hook_t hook;
 static bool extended;
+static int context_size = 4096;
+static bool compact_swa = false;
+extern "C" bool configure_window(int capacity, bool compact) {
+    if (ctx || capacity < 4096 || capacity > 16384 || capacity % 256 != 0) return false;
+    extended = true;
+    context_size = capacity;
+    compact_swa = compact;
+    return true;
+}
+extern "C" int active_window() { return ctx ? llama_n_ctx(ctx) : 0; }
 #ifdef NEON_COLLECT
 static int nseq;
 extern "C" void teacher_sequences(int n) { nseq=n; }
@@ -73,7 +83,8 @@ extern "C" bool configure(hook_t fn) {
     }
 #endif
     if (extended) {
-        p.n_ctx = 4096;
+        p.n_ctx = context_size;
+        p.swa_full = !compact_swa;
         p.type_k = p.type_v = GGML_TYPE_Q8_0;
     }
     p.n_batch = 256;
@@ -148,7 +159,7 @@ extern "C" int teacher_batch(llama_token * ids, int * lengths, int count) {
 }
 #endif
 extern "C" float * prefill(llama_token * ids, int n) {
-    if (n < 1 || n > (extended ? 4096 : 512)) return nullptr;
+    if (n < 1 || n > (extended ? context_size : 512)) return nullptr;
     float * logits = nullptr;
     for (int i=0; i<n; i+=128) {
         int len = n-i < 128 ? n-i : 128;

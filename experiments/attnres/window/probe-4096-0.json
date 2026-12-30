@@ -1,0 +1,58 @@
+{
+  "capacity": 4096,
+  "compact": false,
+  "samples": [
+    [
+      288,
+      "05d3de18d67683b828431be8f365a7f755296f82d3ea1da85cd470b140cdf815"
+    ],
+    [
+      1142,
+      "ffd3726774d2e46068b7ed36fc78c73d113be1c007af7628979162f2c2793ef6"
+    ],
+    [
+      2262,
+      "8b6d767ae30454495740a516f890c05eab77bd08ea1f11cd9a5988d9162b27ce"
+    ],
+    [
+      3816,
+      "8f41fcb5e15defcb4934d8572fa3a4f80354cc746b070041b5ddc796ab9ae0f5"
+    ]
+  ],
+  "retrieval": [
+    {
+      "position": 0.05,
+      "correct": true,
+      "tokens": 3,
+      "prompt_tokens": 3592,
+      "finish_reason": "stop",
+      "prefill": 2.83337,
+      "decode_steps": 3,
+      "seconds": 0.08160342299379408,
+      "tps": 36.76316372449412
+    },
+    {
+      "position": 0.5,
+      "correct": true,
+      "tokens": 3,
+      "prompt_tokens": 3592,
+      "finish_reason": "stop",
+      "prefill": 2.7788,
+      "decode_steps": 3,
+      "seconds": 0.045619062962941825,
+      "tps": 65.76198205642713
+    },
+    {
+      "position": 0.94,
+      "correct": true,
+      "tokens": 3,
+      "prompt_tokens": 3592,
+      "finish_reason": "stop",
+      "prefill": 2.77736,
+      "decode_steps": 3,
+      "seconds": 0.04555712395813316,
+      "tps": 65.85139138188332
+    }
+  ],
+  "free_mib": 136
+}

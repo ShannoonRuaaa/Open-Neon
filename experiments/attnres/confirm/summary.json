@@ -1,0 +1,115 @@
+{
+  "fixed15": {
+    "reason": {
+      "correct": 22,
+      "total": 24,
+      "capped": 0,
+      "median_steps_s": 73.16
+    },
+    "code": {
+      "correct": 13,
+      "total": 16,
+      "capped": 0,
+      "median_steps_s": 73.61
+    },
+    "long": {
+      "correct": 23,
+      "total": 24,
+      "capped": 1,
+      "median_steps_s": 68.44
+    },
+    "max_sampled_delta_mib": 13911
+  },
+  "qwen": {
+    "reason": {
+      "correct": 21,
+      "total": 24,
+      "capped": 1,
+      "median_steps_s": 65.28
+    },
+    "code": {
+      "correct": 11,
+      "total": 16,
+      "capped": 0,
+      "median_steps_s": 66.17
+    },
+    "long": {
+      "correct": 24,
+      "total": 24,
+      "capped": 0,
+      "median_steps_s": 64.62
+    },
+    "max_sampled_delta_mib": 13363
+  },
+  "native": {
+    "reason": {
+      "correct": 24,
+      "total": 24,
+      "capped": 0,
+      "median_steps_s": 88.65
+    },
+    "code": {
+      "correct": 14,
+      "total": 16,
+      "capped": 0,
+      "median_steps_s": 89.65
+    },
+    "long": {
+      "correct": 24,
+      "total": 24,
+      "capped": 0,
+      "median_steps_s": 81.95
+    },
+    "max_sampled_delta_mib": 13827
+  },
+  "supervised": {
+    "reason": {
+      "correct": 23,
+      "total": 24,
+      "capped": 0,
+      "median_steps_s": 73.05
+    },
+    "code": {
+      "correct": 14,
+      "total": 16,
+      "capped": 0,
+      "median_steps_s": 73.58
+    },
+    "long": {
+      "correct": 24,
+      "total": 24,
+      "capped": 0,
+      "median_steps_s": 68.37
+    },
+    "max_sampled_delta_mib": 13911
+  },
+  "paired": {
+    "reason": {
+      "wins": 2,
+      "losses": 1,
+      "families": 8,
+      "bootstrap95": [
+        0,
+        0.125
+      ]
+    },
+    "code": {
+      "wins": 3,
+      "losses": 1,
+      "families": 16,
+      "bootstrap95": [
+        -0.125,
+        0.375
+      ]
+    },
+    "long": {
+      "wins": 0,
+      "losses": 1,
+      "families": 6,
+      "bootstrap95": [
+        -0.125,
+        0
+      ]
+    }
+  }
+}
