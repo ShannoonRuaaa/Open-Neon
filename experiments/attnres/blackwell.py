@@ -18,8 +18,11 @@ lib.enable_long_context.restype = None
 capacity = 512
 
 
-def load_adaptive():
-    state = torch.load(root.parent/"adaptive15/adaptive.pt",map_location="cpu",weights_only=True)
+def load_adaptive(supervised=False):
+    path = "answer15/supervised.pt" if supervised else "adaptive15/adaptive.pt"
+    state = torch.load(root.parent/path,map_location="cpu",weights_only=True)
+    if supervised and state.get("objective") != "answer_ce":
+        raise ValueError("expected supervised answer checkpoint")
     gates = state["strengths"].float().contiguous()
     if (state["trained"] != 20000 or gates.shape != (60,) or not gates.isfinite().all()
             or gates.min() < 0 or gates.max() > 1 or abs(float(gates.mean())-.15) > 1e-6):
@@ -156,6 +159,7 @@ if __name__ == "__main__":
     weights = parser.add_mutually_exclusive_group()
     weights.add_argument("--checkpoint", type=Path, default=root.parent/"progress02/stage2.pt")
     weights.add_argument("--adaptive", action="store_true")
+    weights.add_argument("--supervised", action="store_true")
     parser.add_argument("--strength", type=float, default=.15)
     parser.add_argument("--prompt")
     parser.add_argument("--bench", action="store_true")
@@ -177,10 +181,10 @@ if __name__ == "__main__":
     if not 0 <= args.strength <= 1 or not 1 <= args.limit <= capacity or not 0 <= args.query_scale <= 1:
         parser.error("invalid strength or limit")
     c.adapter.mode = "full"
-    if args.adaptive:
+    if args.adaptive or args.supervised:
         if args.strength != .15 or args.prior != root/"prior.pt" or args.query_scale != .1:
             parser.error("Adaptive 15% requires the original prior and calibrated query scale")
-        load_adaptive()
+        load_adaptive(args.supervised)
     else:
         c.adapter.load_state_dict(torch.load(args.checkpoint,weights_only=True))
     if args.prior:

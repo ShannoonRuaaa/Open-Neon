@@ -3,6 +3,10 @@
 ### Blackwell full-history attention residuals
 
 The default for Open-Neon text chat is the calibrated, trained 15% checkpoint.
+The [supervised Adaptive 15% run](experiments/attnres/supervised/README.md)
+uses answer cross-entropy on 20,000 labeled prompts. Its launcher on the
+prepared G740 is `bash experiments/attnres/chat.sh --supervised`.
+
 The [Adaptive 15% experiment](experiments/attnres/adaptive/README.md)
 learns a separate strength for each residual read on 20,000 prompts.
 Use `bash experiments/attnres/chat.sh --adaptive` on the prepared G740.

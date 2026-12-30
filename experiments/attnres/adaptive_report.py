@@ -36,6 +36,9 @@ def evaluate(arms):
 
 
 if __name__=="__main__":
+    if "--supervised" in sys.argv:
+        ROOT=Path(".local/experiment/answer15/challenge")
+        ARMS=ARMS+("supervised",)
     refs="--references" in sys.argv
     scores=evaluate(ARMS[:-1] if refs else ARMS)
     (ROOT/("reference-scores.jsonl" if refs else "scores.jsonl")).write_text(

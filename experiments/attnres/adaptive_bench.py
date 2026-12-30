@@ -4,13 +4,15 @@ import hashlib
 import json
 import sys
 import torch
+import numpy as np
 import blackwell as b
 from blackwell import lib,c,root
 import challenge as t
 from higher_bench import models
 
 work=root.parent
-output=work/"adaptive15"/"challenge"
+supervised="--supervised" in sys.argv
+output=work/("answer15" if supervised else "adaptive15")/"challenge"
 # Digests of the full G740 response archives, before any new training.
 DIGESTS={
 "gemma": ("b1ee840a51b20610b9d4cb83efec02a414a31985124474f1df3ddb650b8cb912","684f95ea3e3139249beb80fcc74c941fa6bb4194f92afb3de79cd71ce324ad30"),
@@ -20,6 +22,14 @@ DIGESTS={
 
 
 def archived(label):
+    if label=="adaptive":
+        path=work/"adaptive15/challenge/adaptive.jsonl"
+        if not path.exists():
+            return []
+        raw=path.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!="2e59b69df020a9bd4dfb739ccf0d5976c27d9659a7f648a39b6c42d26464a899":
+            return []
+        return list(map(json.loads,raw.splitlines()))
     result=[]
     for suffix,sha in zip((".jsonl",".extra.jsonl"),DIGESTS[label]):
         path=work/"higher"/(label+suffix)
@@ -32,6 +42,22 @@ def archived(label):
     return result
 
 
+def live_validation(label,rows):
+    # Independent of the cached-branch loss. Recompute every block for each prompt.
+    results=[]
+    for kind,_,target,ids in rows:
+        ptr=lib.prefill((C.c_int*len(ids))(*ids),len(ids))
+        if not ptr:
+            raise RuntimeError("validation prefill failed")
+        scores=torch.from_numpy(np.ctypeslib.as_array(ptr,shape=(c.vocab,)))
+        loss=float(-scores.log_softmax(0)[target])
+        results.append(dict(kind=kind,correct=int(scores.argmax())==target,ce=loss))
+    assert len(results)==192 and all(np.isfinite(r["ce"]) for r in results)
+    (output/(label+".validation.json")).write_text(json.dumps(results)+"\n")
+    print(json.dumps(dict(arm=label,live_correct=sum(r["correct"] for r in results),
+                          live_ce=sum(r["ce"] for r in results)/len(results))))
+
+
 def run():
     t.c,t.lib,t.buf=c,lib,(C.c_int*4096)()
     first=list(t.suite())
@@ -42,7 +68,20 @@ def run():
     assert [len(s) for s in tasks]==[61,16,12,3,2]
     output.mkdir(exist_ok=True)
     probes={(1,"rolling"),(1,"14-distribution"),(1,"2400-join"),(2,"2-routes"),(3,"4000-ledger")}
-    for label,s,path in models[:4]+[("adaptive",.15,None)]:
+    arms=models[:4]+[("adaptive",.15,None)]
+    if supervised:
+        arms.append(("supervised",.15,None))
+        manifest=json.loads((output.parent/"manifest.json").read_bytes())
+        training={tuple(row[3]) for row in manifest}
+        for suite in tasks:
+            for _,_,prompt,_,_ in suite:
+                try:
+                    ids=c.encode(c.template(prompt))
+                except ValueError:
+                    continue  # Longer than the 128-token training limit.
+                if tuple(ids) in training:
+                    raise ValueError("benchmark prompt found in training data")
+    for label,s,path in arms:
         dest=output/(label+".jsonl")
         if dest.exists():
             if len(dest.read_text().splitlines())!=94:
@@ -52,8 +91,8 @@ def run():
         c.adapter.site_strengths=None
         c.adapter.mode="full"
         if s:
-            if label=="adaptive":
-                b.load_adaptive()
+            if label in ("adaptive","supervised"):
+                b.load_adaptive(label=="supervised")
             else:
                 c.adapter.load_state_dict(torch.load(path,weights_only=True))
             c.adapter.prior=torch.load(root/"prior.pt",weights_only=True)
@@ -65,7 +104,7 @@ def run():
             task,key,prompt,answer,limit=item
             return dict(model=label,task=task,key=key,answer=answer,run=i,
                         **b.generate(prompt,mode,s,limit))
-        ref=archived(label) if label in DIGESTS and "--fresh" not in sys.argv else []
+        ref=archived(label) if label!=arms[-1][0] and "--fresh" not in sys.argv else []
         if ref:
             matches=[]
             for i,suite in enumerate(tasks,1):
@@ -88,6 +127,8 @@ def run():
         if len(tmp.read_text().splitlines())!=94:
             raise RuntimeError("incomplete comparison")
         tmp.replace(dest)
+        if supervised and label in ("adaptive","supervised"):
+            live_validation(label,manifest[:192])
 
 
 if __name__=="__main__":

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" role="img" aria-labelledby="title desc">
+<title id="title">Residual strengths before and after supervised training</title>
+<desc id="desc">Average of both residual reads per layer for Adaptive 15% and supervised Adaptive 15%.</desc>
+<rect width="820" height="400" rx="12" fill="#101c2e"/>
+<g font-family="system-ui,sans-serif" fill="#e0edff" font-size="14">
+<text x="28" y="38" font-size="20" font-weight="bold">Mean blend per layer</text>
+<text x="410" y="38" fill="#ffb562">Adaptive 15%</text>
+<text x="560" y="38" fill="#46d8c0">Supervised Adaptive 15%</text>
+<path d="M70 330H780" stroke="#36475c" stroke-dasharray="0"/><text x="58" y="335" text-anchor="end">0%</text>
+<path d="M70 280H780" stroke="#36475c" stroke-dasharray="0"/><text x="58" y="285" text-anchor="end">5%</text>
+<path d="M70 230H780" stroke="#36475c" stroke-dasharray="0"/><text x="58" y="235" text-anchor="end">10%</text>
+<path d="M70 180H780" stroke="#becde3" stroke-dasharray="6 5"/><text x="58" y="185" text-anchor="end">15%</text>
+<path d="M70 130H780" stroke="#36475c" stroke-dasharray="0"/><text x="58" y="135" text-anchor="end">20%</text>
+<path d="M70 80H780" stroke="#36475c" stroke-dasharray="0"/><text x="58" y="85" text-anchor="end">25%</text>
+<text x="75" y="353" text-anchor="middle">1</text>
+<text x="171" y="353" text-anchor="middle">5</text>
+<text x="291" y="353" text-anchor="middle">10</text>
+<text x="411" y="353" text-anchor="middle">15</text>
+<text x="531" y="353" text-anchor="middle">20</text>
+<text x="651" y="353" text-anchor="middle">25</text>
+<text x="771" y="353" text-anchor="middle">30</text>
+<text x="422" y="380" text-anchor="middle">Transformer layer</text>
+<polyline fill="none" stroke="#ffb562" stroke-width="3" points="75,135.60 99,135.59 123,135.66 147,135.87 171,135.78 195,135.74 219,135.98 243,136.16 267,141.86 291,139.58 315,136.56 339,135.77 363,135.04 387,137.22 411,140.22 435,138.96 459,144.87 483,165.74 507,210.61 531,231.39 555,265.02 579,265.79 603,265.92 627,265.90 651,265.75 675,265.43 699,263.53 723,264.39 747,197.66 771,136.41"/>
+<polyline fill="none" stroke="#46d8c0" stroke-width="3" points="75,141.16 99,141.15 123,141.23 147,141.43 171,141.34 195,141.31 219,141.54 243,141.72 267,147.43 291,145.14 315,142.13 339,141.33 363,140.60 387,142.78 411,145.78 435,144.52 459,150.44 483,171.29 507,216.15 531,236.91 555,270.51 579,271.04 603,270.84 627,269.74 651,269.45 675,267.75 699,248.58 723,228.06 747,155.51 771,93.14"/>
+</g></svg>

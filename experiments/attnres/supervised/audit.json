@@ -1,0 +1,35 @@
+{
+  "checked": 20192,
+  "train": {
+    "records": 6000,
+    "reason": 8000,
+    "python": 6000
+  },
+  "validation": {
+    "reason": 64,
+    "records": 64,
+    "python": 64
+  },
+  "digits": {
+    "1": 2052,
+    "8": 1634,
+    "3": 2666,
+    "2": 1989,
+    "7": 1872,
+    "5": 1881,
+    "9": 1396,
+    "6": 1826,
+    "4": 2721,
+    "0": 1963
+  },
+  "min_tokens": 32,
+  "max_tokens": 72,
+  "tokens": 1029378,
+  "manifest": "a9bc9feadde49af32f77ca50155cdc6cb6aa0a092e6ee403fcfa0ccacb0e7654",
+  "sha256": "a283a360146bbb84c39032b145c80db33b6aeeb76cbd2400d9848e866c5306f2",
+  "min_gate": 0.05856955051422119,
+  "max_gate": 0.23747104406356812,
+  "mean_gate": 0.15000000596046448,
+  "changed_queries": 60,
+  "changed_gates": 60
+}

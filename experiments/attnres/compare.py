@@ -25,7 +25,8 @@ CASES = [
     ("Name the largest ocean on Earth. One word.", "Pacific"),
 ]
 torch.set_num_threads(1)
-lib = C.CDLL(".local/experiment/" + ("teacher.so" if os.getenv("NEON_COLLECT") == "1" else
+lib = C.CDLL(".local/experiment/" + ("answer.so" if os.getenv("NEON_COLLECT") == "answer" else
+                                    "teacher.so" if os.getenv("NEON_COLLECT") == "1" else
                                     "sm120.so" if os.getenv("NEON_SM120") == "1" else "bridge.so"))
 fp = C.POINTER(C.c_float)
 ip = C.POINTER(C.c_int)
