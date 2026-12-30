@@ -15,6 +15,7 @@ class GemmaResiduals(nn.Module):
         cfg = NeonConfig()
         self.mode = mode
         self.match_rms = False
+        self.prior = None
         self.block_size = 2 * cfg.depth // cfg.attn_res_num_blocks
         self.reads = nn.ModuleList(
             AttentionResidual(cfg.dim, cfg.rms_norm_eps)
@@ -50,7 +51,18 @@ class GemmaResiduals(nn.Module):
         self.step += 1
         if self.strength == 0:
             return False
-        result = self.reads[self.step](self.state.get_candidates())
+        read = self.reads[self.step]
+        candidates = self.state.get_candidates()
+        if self.prior is None:
+            result = read(candidates)
+        else:
+            if self.mode != "full":
+                raise ValueError("layer scale prior requires full history")
+            values = torch.stack(candidates)
+            coeff = self.prior[self.step, :len(candidates)]
+            logits = torch.einsum("d,nbtd->nbt", read.query, read.key_norm(values))
+            weights = (logits + coeff.log()[:, None, None]).softmax(0) * coeff.sum()
+            result = torch.einsum("nbt,nbtd->btd", weights, values)
         if self.match_rms:
             # Optional scale control, separate from the stock Open-Neon read.
             result = result * (value.norm(dim=-1, keepdim=True) /

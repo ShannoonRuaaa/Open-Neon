@@ -1,5 +1,11 @@
 ## Open-Neon
 
+### Blackwell full-history attention residuals
+
+The [progressive experiment](experiments/attnres/progression/README.md)
+includes frozen Gemma training, an SM120 CUDA residual backend, a cached
+text chat launcher and the measured baseline comparisons.
+
 ### Run pretrained Gemma 4 26B-A4B-IT locally
 
 This fork includes a text chat example using Unsloth's UD-IQ4_XS GGUF

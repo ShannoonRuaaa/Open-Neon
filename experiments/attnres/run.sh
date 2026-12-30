@@ -9,4 +9,5 @@ g++ -std=c++17 -O2 -shared -fPIC -I"$work/include" experiments/attnres/bridge.cp
     -L"$rt" -lllama -lggml -lggml-base -o "$work/bridge.so"
 entry=compare
 if [[ ${1:-} == train ]]; then entry=train; shift; fi
+if [[ ${1:-} == progressive ]]; then entry=progressive; shift; fi
 exec "$work/py/bin/python" -u "experiments/attnres/$entry.py" "$@"

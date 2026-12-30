@@ -8,6 +8,14 @@ using hook_t = int (*)(const char *, float *, int);
 static llama_model * model;
 static llama_context * ctx;
 static hook_t hook;
+static bool extended;
+extern "C" void enable_long_context() { extended = true; }
+#ifdef NEON_SM120
+extern "C" bool gpu_visit(const char *, float *, int, bool);
+extern "C" bool gpu_complete();
+extern "C" void gpu_reset();
+static bool accelerated;
+#endif
 
 static bool observe(ggml_tensor * t, bool ask, void *) {
     const char * name = t->name;
@@ -21,6 +29,14 @@ static bool observe(ggml_tensor * t, bool ask, void *) {
         fprintf(stderr, "Unexpected tensor layout: %s\n", name);
         return false;
     }
+#ifdef NEON_SM120
+    if (accelerated) {
+        const char *buffer = ggml_backend_buffer_name(t->buffer);
+        bool success = gpu_visit(name, (float *)t->data, ggml_nelements(t)/2816, !strcmp(buffer,"CUDA0"));
+        if (!success) fprintf(stderr, "Residual callback rejected %s on %s\n", name, buffer);
+        return success;
+    }
+#endif
     std::vector<float> data(ggml_nelements(t));
     ggml_backend_tensor_get(t, data.data(), 0, ggml_nbytes(t));
     int action = hook(name, data.data(), data.size()/2816);
@@ -39,10 +55,17 @@ extern "C" int load_model(const char * file, const char * plugins) {
 }
 
 extern "C" bool configure(hook_t fn) {
+#ifdef NEON_SM120
+    accelerated = false;
+#endif
     if (ctx) llama_free(ctx);
     hook = fn;
     auto p = llama_context_default_params();
     p.n_ctx = 512;
+    if (extended) {
+        p.n_ctx = 4096;
+        p.type_k = p.type_v = GGML_TYPE_Q8_0;
+    }
     p.n_batch = 256;
     p.n_ubatch = 128;
     p.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
@@ -50,6 +73,15 @@ extern "C" bool configure(hook_t fn) {
     ctx = llama_init_from_model(model, p);
     return ctx != nullptr;
 }
+
+#ifdef NEON_SM120
+static int noop(const char *, float *, int) { return 0; }
+extern "C" bool configure_gpu() {
+    if (!configure(noop)) return false;
+    accelerated = true;
+    return true;
+}
+#endif
 
 extern "C" int encode(const char * s, llama_token * ids, int cap) {
     return llama_tokenize(llama_model_get_vocab(model), s, strlen(s), ids, cap, true, true);
@@ -61,16 +93,36 @@ extern "C" int piece(int id, char * buf, int cap) {
     return llama_token_to_piece(v, id, buf, cap, 0, true);
 }
 
-extern "C" float * forward_ids(llama_token * ids, int n) {
+static float * run_ids(llama_token * ids, int n, bool reset) {
     if (n < 1 || n > 128) return nullptr;
-    llama_memory_clear(llama_get_memory(ctx), true);
+    if (reset) llama_memory_clear(llama_get_memory(ctx), true);
+#ifdef NEON_SM120
+    if (accelerated) gpu_reset();
+#endif
     std::vector<int8_t> all(n, 1); // Keep the token dimension through the final layer.
     llama_batch batch{};
     batch.n_tokens = n;
     batch.token = ids;
     batch.logits = all.data();
     if (llama_decode(ctx, batch)) return nullptr;
+#ifdef NEON_SM120
+    if (accelerated && !gpu_complete()) return nullptr;
+#endif
     return llama_get_logits_ith(ctx, 0);
+}
+
+extern "C" float * forward_ids(llama_token * ids, int n) { return run_ids(ids, n, true); }
+extern "C" float * next_id(llama_token token) { return run_ids(&token, 1, false); }
+extern "C" float * prefill(llama_token * ids, int n) {
+    if (n < 1 || n > (extended ? 4096 : 512)) return nullptr;
+    float * logits = nullptr;
+    for (int i=0; i<n; i+=128) {
+        int len = n-i < 128 ? n-i : 128;
+        logits = run_ids(ids+i, len, i == 0);
+        if (!logits) return nullptr;
+        logits = llama_get_logits_ith(ctx, -1);
+    }
+    return logits;
 }
 
 extern "C" void shutdown_model() {
